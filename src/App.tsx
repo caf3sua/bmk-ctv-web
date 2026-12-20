@@ -14,6 +14,9 @@ import UploadDocumentsPage from './pages/UploadDocumentsPage';
 import ReconciliationPage from './pages/ReconciliationPage';
 import ExpiringContractsPage from './pages/ExpiringContractsPage';
 import CollaboratorExpensesPage from './pages/CollaboratorExpensesPage';
+import ServiceFeesPage from './pages/ServiceFeesPage';
+import HoldTrackingPage from './pages/HoldTrackingPage';
+import StandardWorkdaysPage from './pages/StandardWorkdaysPage';
 
 export default function App() {
   return (
@@ -66,6 +69,30 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <CollaboratorExpensesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/service-fees"
+            element={
+              <ProtectedRoute>
+                <ServiceFeesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/service-fees/hold-tracking"
+            element={
+              <ProtectedRoute>
+                <HoldTrackingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/service-fees/standard-workdays"
+            element={
+              <ProtectedRoute>
+                <StandardWorkdaysPage />
               </ProtectedRoute>
             }
           />

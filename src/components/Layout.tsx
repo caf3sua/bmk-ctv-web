@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
@@ -65,6 +65,15 @@ const navItems = [
   },
 ];
 
+const serviceFeeNavGroup = {
+  label: 'Quản lý phí dịch vụ',
+  items: [
+    { to: '/service-fees', label: 'Quản lý phí dịch vụ', end: true },
+    { to: '/service-fees/hold-tracking', label: 'Theo dõi Hoàn & Hold', end: false },
+    { to: '/service-fees/standard-workdays', label: 'Cấu hình ngày công chuẩn', end: false },
+  ],
+};
+
 const adminNavGroup = {
   label: 'Quản trị hệ thống',
   items: [
@@ -104,7 +113,11 @@ const adminNavGroup = {
 export default function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [serviceFeeMenuOpen, setServiceFeeMenuOpen] = useState<boolean>(() =>
+    location.pathname.startsWith('/service-fees'),
+  );
 
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     return localStorage.getItem('bmk_sidebar_collapsed') === 'true';
@@ -220,6 +233,75 @@ export default function Layout({ children }: { children: ReactNode }) {
               )}
             </NavLink>
           ))}
+
+          {/* Nhóm menu cha: Quản lý phí dịch vụ */}
+          <div className="pt-1">
+            {!collapsed ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setServiceFeeMenuOpen((prev) => !prev)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                    location.pathname.startsWith('/service-fees')
+                      ? 'bg-white/10 text-gold'
+                      : 'text-white/70 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor" className="h-5 w-5 flex-shrink-0">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span className="truncate">{serviceFeeNavGroup.label}</span>
+                  </span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                    stroke="currentColor"
+                    className={`h-4 w-4 flex-shrink-0 transition-transform ${serviceFeeMenuOpen ? 'rotate-180' : ''}`}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </button>
+                {serviceFeeMenuOpen && (
+                  <div className="mt-1 space-y-1 pl-8">
+                    {serviceFeeNavGroup.items.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.end}
+                        onClick={closeMobileNav}
+                        className={({ isActive }) =>
+                          `block rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                            isActive
+                              ? 'bg-white/15 text-gold'
+                              : 'text-white/70 hover:bg-white/10 hover:text-white'
+                          }`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <NavLink
+                to="/service-fees"
+                end={false}
+                onClick={closeMobileNav}
+                className={({ isActive }) => navLinkClass(isActive)}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor" className="h-5 w-5 flex-shrink-0">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="absolute left-full ml-3 hidden group-hover:flex items-center z-50 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-xl border border-slate-700 pointer-events-none">
+                  {serviceFeeNavGroup.label}
+                </span>
+              </NavLink>
+            )}
+          </div>
 
           {user?.role === 'admin' && (
             <div className="pt-4">
