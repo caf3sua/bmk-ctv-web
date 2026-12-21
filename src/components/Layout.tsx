@@ -393,15 +393,17 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
 
-        <Link
-          to="/collaborators/new"
-          className="btn-frap"
-          title="Thêm cộng tác viên mới"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="h-6 w-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-        </Link>
+        {!location.pathname.startsWith('/service-fees') && (
+          <Link
+            to="/collaborators/new"
+            className="btn-frap"
+            title="Thêm cộng tác viên mới"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="h-6 w-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </Link>
+        )}
       </div>
     </div>
   );
