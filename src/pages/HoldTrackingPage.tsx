@@ -27,6 +27,13 @@ function fmtPeriod(p: string): string {
   return p || '—';
 }
 
+function fmtDate(d?: string | null): string {
+  if (!d) return '—';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return d;
+}
+
 export default function HoldTrackingPage() {
   const [year, setYear] = useState<number>(2026);
   const [onlyWithActivity, setOnlyWithActivity] = useState<boolean>(true);
@@ -345,7 +352,12 @@ export default function HoldTrackingPage() {
                 {detail.holds.map((h) => (
                   <div key={h.id} className="rounded-lg border border-slate-200 p-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-slate-900">Kỳ HOLD: {fmtPeriod(h.holdPeriod)}</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-slate-900">Kỳ HOLD: {fmtPeriod(h.holdPeriod)}</span>
+                        <span className="text-slate-500">
+                          • Ngày BMK TT: <strong className="font-medium text-slate-700">{fmtDate(h.paymentDate)}</strong>
+                        </span>
+                      </div>
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                         h.status === 'RELEASED'
                           ? 'bg-emerald-100 text-emerald-700'
@@ -365,8 +377,9 @@ export default function HoldTrackingPage() {
                       <div className="mt-2 border-t border-slate-100 pt-2 text-slate-600">
                         <span className="font-medium">Được hoàn bởi:</span>{' '}
                         {h.allocations.map((a, i) => (
-                          <span key={i} className="mr-2 inline-block rounded bg-sky-50 px-1.5 py-0.5 text-sky-800">
-                            {fmtPeriod(a.releasePeriod)}: {fmtMoney(a.amount)}
+                          <span key={i} className="mr-2 mb-1 inline-block rounded bg-sky-50 px-1.5 py-0.5 text-sky-800">
+                            {fmtPeriod(a.releasePeriod)}
+                            {a.paymentDate ? ` (TT: ${fmtDate(a.paymentDate)})` : ''}: {fmtMoney(a.amount)}
                           </span>
                         ))}
                       </div>

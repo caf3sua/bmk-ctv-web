@@ -3,6 +3,7 @@ import type {
   HoldLedgerRecord,
   HoldTrackingResponse,
   PaginatedResponse,
+  ServiceFeeHistoryItem,
   ServiceFeeImportResponse,
   ServiceFeeItem,
   ServiceFeeSplitItem,
@@ -58,14 +59,21 @@ export function importServiceFees(year: number, file: File): Promise<ServiceFeeI
   });
 }
 
-export function getServiceFeeStats(year: number, period?: string): Promise<ServiceFeeStatsResponse> {
-  return apiFetch<ServiceFeeStatsResponse>(`/service-fees/stats${buildQuery({ year, period })}`);
+export function getServiceFeeStats(
+  year: number,
+  period?: string,
+  paymentDate?: string,
+): Promise<ServiceFeeStatsResponse> {
+  return apiFetch<ServiceFeeStatsResponse>(
+    `/service-fees/stats${buildQuery({ year, period, paymentDate })}`,
+  );
 }
 
 export function listServiceFees(params: {
   year: number;
   period?: string;
   classification?: string;
+  paymentDate?: string;
   search?: string;
   page?: number;
   pageSize?: number;
@@ -79,6 +87,7 @@ export function listServiceFeeSplits(params: {
   originalPeriod?: string;
   splitType?: string;
   onlySplit?: boolean;
+  paymentDate?: string;
   search?: string;
   page?: number;
   pageSize?: number;
@@ -115,9 +124,10 @@ export function exportServiceFees(
   year: number,
   mode: 'split' | 'raw' = 'split',
   period?: string,
+  paymentDate?: string,
 ): Promise<void> {
   const fname = `phi_dich_vu_ctv_${year}_${mode}${period ? `_${period}` : ''}.xlsx`;
-  return downloadFile(`/service-fees/export${buildQuery({ year, mode, period })}`, fname);
+  return downloadFile(`/service-fees/export${buildQuery({ year, mode, period, paymentDate })}`, fname);
 }
 
 // Hold Tracking
@@ -144,4 +154,22 @@ export function exportHoldTracking(year: number, onlyWithActivity = true): Promi
     `/service-fees/hold-tracking/export${buildQuery({ year, onlyWithActivity })}`,
     `theo_doi_hold_hoan_ctv_${year}.xlsx`,
   );
+}
+
+// Change History
+export function listServiceFeeHistory(params: {
+  year?: number;
+  action?: string;
+  status?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedResponse<ServiceFeeHistoryItem>> {
+  return apiFetch<PaginatedResponse<ServiceFeeHistoryItem>>(
+    `/service-fees/history${buildQuery(params)}`,
+  );
+}
+
+export function downloadServiceFeeHistoryFile(historyId: string, filename: string): Promise<void> {
+  return downloadFile(`/service-fees/history/${historyId}/download`, filename || 'import.xlsx');
 }

@@ -142,6 +142,7 @@ export interface HoldAllocationItem {
   releasePeriod: string;
   sourceFeeId: string;
   amount: number;
+  paymentDate?: string | null;
 }
 
 export interface HoldLedgerRecord {
@@ -152,6 +153,7 @@ export interface HoldLedgerRecord {
   taxCode: string;
   contractFee: number;
   holdPeriod: string;
+  paymentDate?: string | null;
   holdAmount: number;
   releasedAmount: number;
   remainingAmount: number;
@@ -190,4 +192,30 @@ export interface HoldTrackingResponse {
     totalRelease?: number;
     totalRemaining?: number;
   };
+}
+
+export interface ServiceFeeHistoryItem {
+  id: string;
+  action:
+    | 'IMPORT'
+    | 'DELETE'
+    | 'EXPORT'
+    | 'EXPORT_HOLD_TRACKING'
+    | 'UPDATE_STANDARD_WORKDAYS'
+    | 'IMPORT_STANDARD_WORKDAYS'
+    | 'SPLIT'
+    | string;
+  actionLabel: string;
+  status: 'success' | 'fail' | string;
+  year: number;
+  message: string;
+  warnings: string[];
+  errorDetail?: string | null;
+  details: Record<string, unknown>;
+  filename?: string;
+  s3Key?: string;
+  s3Bucket?: string;
+  actorName: string;
+  username: string;
+  createdAt: string;
 }

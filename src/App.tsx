@@ -17,6 +17,7 @@ import CollaboratorExpensesPage from './pages/CollaboratorExpensesPage';
 import ServiceFeesPage from './pages/ServiceFeesPage';
 import HoldTrackingPage from './pages/HoldTrackingPage';
 import StandardWorkdaysPage from './pages/StandardWorkdaysPage';
+import ServiceFeeHistoryPage from './pages/ServiceFeeHistoryPage';
 
 export default function App() {
   return (
@@ -93,6 +94,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <StandardWorkdaysPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/service-fees/history"
+            element={
+              <ProtectedRoute>
+                <ServiceFeeHistoryPage />
               </ProtectedRoute>
             }
           />

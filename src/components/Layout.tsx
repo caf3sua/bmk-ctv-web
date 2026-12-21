@@ -71,6 +71,7 @@ const serviceFeeNavGroup = {
     { to: '/service-fees', label: 'Quản lý phí dịch vụ', end: true },
     { to: '/service-fees/hold-tracking', label: 'Theo dõi Hoàn & Hold', end: false },
     { to: '/service-fees/standard-workdays', label: 'Cấu hình ngày công chuẩn', end: false },
+    { to: '/service-fees/history', label: 'Lịch sử thay đổi', end: false },
   ],
 };
 

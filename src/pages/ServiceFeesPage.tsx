@@ -50,6 +50,7 @@ export default function ServiceFeesPage() {
   const [year, setYear] = useState<number>(2026);
   const [activeTab, setActiveTab] = useState<'raw' | 'split'>('raw');
   const [period, setPeriod] = useState<string>('');
+  const [paymentDate, setPaymentDate] = useState<string>('');
   const [classification, setClassification] = useState<string>('');
   const [splitType, setSplitType] = useState<string>('');
   const [onlySplit, setOnlySplit] = useState<boolean>(false);
@@ -78,12 +79,12 @@ export default function ServiceFeesPage() {
 
   const loadStats = useCallback(async () => {
     try {
-      const s = await getServiceFeeStats(year, period || undefined);
+      const s = await getServiceFeeStats(year, period || undefined, paymentDate || undefined);
       setStats(s);
     } catch {
       setStats(null);
     }
-  }, [year, period]);
+  }, [year, period, paymentDate]);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -93,6 +94,7 @@ export default function ServiceFeesPage() {
           year,
           period: period || undefined,
           classification: classification || undefined,
+          paymentDate: paymentDate || undefined,
           search: search || undefined,
           page,
           pageSize,
@@ -106,6 +108,7 @@ export default function ServiceFeesPage() {
           targetPeriod: period || undefined,
           splitType: splitType || undefined,
           onlySplit: onlySplit || undefined,
+          paymentDate: paymentDate || undefined,
           search: search || undefined,
           page,
           pageSize,
@@ -122,7 +125,7 @@ export default function ServiceFeesPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, year, period, classification, splitType, onlySplit, search, page, pageSize]);
+  }, [activeTab, year, period, paymentDate, classification, splitType, onlySplit, search, page, pageSize]);
 
   useEffect(() => {
     void loadStats();
@@ -169,7 +172,7 @@ export default function ServiceFeesPage() {
   const handleExport = async (mode: 'split' | 'raw') => {
     setExporting(true);
     try {
-      await exportServiceFees(year, mode, period || undefined);
+      await exportServiceFees(year, mode, period || undefined, paymentDate || undefined);
     } catch (err) {
       setBanner({
         type: 'error',
@@ -425,6 +428,32 @@ export default function ServiceFeesPage() {
                   </option>
                 ))}
               </select>
+              <div className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm">
+                <span className="text-xs font-medium text-slate-500 whitespace-nowrap">Ngày BMK TT:</span>
+                <input
+                  type="date"
+                  value={paymentDate}
+                  onChange={(e) => {
+                    setPaymentDate(e.target.value);
+                    setPage(1);
+                  }}
+                  title="Lọc theo Ngày BMK thanh toán"
+                  className="bg-transparent text-sm text-slate-700 focus:outline-none"
+                />
+                {paymentDate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentDate('');
+                      setPage(1);
+                    }}
+                    title="Xóa lọc ngày BMK thanh toán"
+                    className="rounded px-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
               {activeTab === 'raw' ? (
                 <select
                   value={classification}
